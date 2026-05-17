@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasir Supermarket - POS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="pos-container">
+        <!-- Main Content: Product Grid -->
+        <main class="pos-main">
+            <header class="pos-header">
+                <div class="header-left">
+                    <h1>Supermarket POS</h1>
+                    <p id="current-date-time"></p>
+                </div>
+                <div class="header-right">
+                    <button id="history-btn" class="category-btn" style="background-color: #e5e7eb; color: var(--text-primary); border: none;"><i class="fas fa-history"></i> Riwayat</button>
+                    <button id="logout-btn" class="category-btn" style="background-color: #fee2e2; color: #ef4444; border: none; font-weight: 600;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-input" placeholder="Cari produk...">
+                    </div>
+                    <div class="sort-box">
+                        <select id="sort-select" class="sort-select">
+                            <option value="default">Default</option>
+                            <option value="cheap">Termurah</option>
+                            <option value="expensive">Termahal</option>
+                        </select>
+                    </div>
+                    <div class="cashier-profile">
+                        <img src="https://ui-avatars.com/api/?name=Kasir+1&background=0D8ABC&color=fff" alt="Kasir">
+                        <span>Kasir 1</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="category-section">
+                <h3 class="section-title"><i class="fas fa-bolt" style="color: #f59e0b;"></i> Layanan Digital (Top Up)</h3>
+                <div class="categories">
+                    <button class="category-btn" data-category="ewallet"><i class="fas fa-wallet"></i> E-Wallet (DANA, Shopee, OVO)</button>
+                    <button class="category-btn" data-category="game"><i class="fas fa-gamepad"></i> Voucher Game (ML, FF, PUBG)</button>
+                </div>
+            </div>
+
+            <div class="category-section">
+                <h3 class="section-title"><i class="fas fa-shopping-basket" style="color: var(--primary-color);"></i> Barang Toko (Fisik)</h3>
+                <div class="categories">
+                    <button class="category-btn active" data-category="all">Semua</button>
+                    <button class="category-btn" data-category="kopi">Kopi</button>
+                    <button class="category-btn" data-category="ion">Minuman Ion</button>
+                    <button class="category-btn" data-category="teh">Teh</button>
+                    <button class="category-btn" data-category="segar">Minuman Segar</button>
+                    <button class="category-btn" data-category="snack_pedas">Snack Pedas</button>
+                    <button class="category-btn" data-category="snack_asin">Snack Asin</button>
+                    <button class="category-btn" data-category="snack_pedas_manis">Snack P. Manis</button>
+                    <button class="category-btn" data-category="buah">Buah & Sayur</button>
+                    <button class="category-btn" data-category="roti">Roti & Kue</button>
+                </div>
+            </div>
+
+            <div class="product-grid" id="product-grid">
+                <!-- Products injected by JS -->
+            </div>
+        </main>
+
+        <!-- Sidebar: Cart -->
+        <aside class="pos-sidebar">
+            <div class="cart-header">
+                <h2>Pesanan Saat Ini</h2>
+                <button id="clear-cart-btn" class="clear-btn" style="display: none;"><i class="fas fa-trash"></i> Bersihkan</button>
+            </div>
+
+            <div class="cart-items" id="cart-items">
+                <!-- Cart items injected by JS -->
+                <div class="empty-cart-msg">Keranjang kosong. Tambahkan produk!</div>
+            </div>
+
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="subtotal">Rp 0</span>
+                </div>
+                <div class="summary-row">
+                    <span>Pajak (11%)</span>
+                    <span id="tax">Rp 0</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total Tagihan</span>
+                    <span id="total">Rp 0</span>
+                </div>
+            </div>
+
+            <button class="checkout-btn" id="checkout-btn" disabled>
+                Proses Pembayaran <i class="fas fa-arrow-right"></i>
+            </button>
+        </aside>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal" id="checkout-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Pembayaran</h2>
+                <button class="close-btn" id="close-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="payment-total">
+                    <span>Total Bayar</span>
+                    <h1 id="modal-total" data-total="0">Rp 0</h1>
+                </div>
+                <div class="payment-methods">
+                    <button class="method-btn active" data-method="cash"><i class="fas fa-money-bill-wave"></i> Tunai</button>
+                    <button class="method-btn" data-method="bank"><i class="fas fa-university"></i> Transfer Bank</button>
+                    <button class="method-btn" data-method="qris"><i class="fas fa-qrcode"></i> QRIS</button>
+                </div>
+                
+                <!-- Cash Section -->
+                <div id="payment-cash-section" class="payment-section active">
+                    <div class="cash-input-group">
+                        <label for="cash-input">Uang Diterima:</label>
+                        <input type="number" id="cash-input" placeholder="0">
+                    </div>
+                    <div class="change-amount">
+                        <span>Kembalian</span>
+                        <h2 id="change-due">Rp 0</h2>
+                    </div>
+                </div>
+
+                <!-- Bank Section -->
+                <div id="payment-bank-section" class="payment-section" style="display: none; text-align: center; padding: 10px 0;">
+                    <i class="fas fa-university" style="font-size: 32px; color: var(--primary-color); margin-bottom: 12px;"></i>
+                    <p style="color: var(--text-secondary); margin-bottom: 12px; font-size: 14px;">Silakan transfer ke rekening berikut:</p>
+                    <div style="background: #f3f4f6; padding: 12px; border-radius: 8px; font-weight: 700; font-size: 18px; letter-spacing: 1px; color: var(--text-primary);">
+                        BCA - 1234 5678 90
+                    </div>
+                </div>
+
+                <!-- QRIS Section -->
+                <div id="payment-qris-section" class="payment-section" style="display: none; text-align: center; padding: 10px 0;">
+                    <p style="color: var(--text-secondary); margin-bottom: 12px; font-size: 14px;">Scan QR Code di bawah dengan M-Banking / E-Wallet Anda:</p>
+                    <div style="background: white; padding: 12px; border-radius: 12px; display: inline-block; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color);">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=Pembayaran+Kasir+Supermarket" alt="QRIS Code" style="width: 150px; height: 150px;">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="confirm-btn" id="confirm-payment-btn" disabled>Selesaikan Transaksi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div class="modal" id="history-modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2>Riwayat Transaksi</h2>
+                <button class="close-btn" id="close-history-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" style="max-height: 400px; overflow-y: auto; background-color: var(--bg-color);">
+                <div id="history-list">
+                    <div class="empty-cart-msg">Belum ada transaksi.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Transaksi Berhasil!</div>
+
+    <script src="assets/js/app.js"></script>
+</body>
+</html>
